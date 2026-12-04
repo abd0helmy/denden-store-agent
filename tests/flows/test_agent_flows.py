@@ -7,7 +7,8 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from app.agent.service import run_store_agent_turn
 from app.schemas.respond import StoreAiPaymentEvent
-from tests.conftest import ScriptedChatModel, make_respond_request, make_settings
+from tests.support.factories import make_respond_request, make_settings
+from tests.support.fakes import ScriptedChatModel
 
 
 @pytest.mark.asyncio
@@ -60,7 +61,7 @@ async def test_agent_identity_and_catalog_search_with_product_cards() -> None:
     assert res.payment_prompt_order_id is None
     assert not res.escalated
     assert isinstance(model.captured_invocations[0][0], SystemMessage)
-    assert 'Your name is Nour' in str(model.captured_invocations[0][0].content)
+    assert "Your name is Nour" in str(model.captured_invocations[0][0].content)
 
 
 @pytest.mark.asyncio
@@ -139,7 +140,6 @@ async def test_image_text_fallback_and_on_demand_product_photo_inspection() -> N
             )
 
     assert "navy blue" in (res.reply_text or "").lower()
-    # Verify the product photo was injected as a multimodal HumanMessage for vision inspection.
     last_turn_messages = model.captured_invocations[-1]
     assert any(
         isinstance(m, HumanMessage) and isinstance(m.content, list) and any(b.get("type") == "image_url" for b in m.content)
