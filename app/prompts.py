@@ -1,4 +1,4 @@
-from app.schemas import StoreAiPaymentEvent, StoreAiStoreProfile
+from app.schemas.respond import StoreAiPaymentEvent, StoreAiStoreProfile
 
 
 def build_system_prompt(store: StoreAiStoreProfile, trigger_kind: str, payment_event: StoreAiPaymentEvent | None) -> str:

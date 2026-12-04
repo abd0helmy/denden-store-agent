@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     llm_provider: str = "gemini"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
+    llm_temperature: float | None = Field(default=None, ge=0.0, le=2.0)
 
     internal_shared_secret: str = ""
     allowed_image_hosts: str = "127.0.0.1,localhost"

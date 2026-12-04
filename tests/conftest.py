@@ -9,8 +9,8 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import Runnable
 
-from app.config import Settings
-from app.schemas import StoreAiRespondRequest, StoreAiStoreProfile, StoreAiThreadMessage
+from app.core.config import Settings
+from app.schemas.respond import StoreAiRespondRequest, StoreAiStoreProfile, StoreAiThreadMessage
 from app.security import GATEWAY_AUDIENCE, GATEWAY_ISSUER, derive_hmac_key
 
 SHARED_SECRET = "test-shared-secret-at-least-32-characters-long"

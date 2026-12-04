@@ -6,7 +6,7 @@ import respx
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from app.graph import run_store_agent_turn
-from app.schemas import StoreAiPaymentEvent
+from app.schemas.respond import StoreAiPaymentEvent
 from tests.conftest import ScriptedChatModel, make_respond_request, make_settings
 
 

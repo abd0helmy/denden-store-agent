@@ -3,10 +3,10 @@ import logging
 
 from fastapi import Depends, FastAPI, HTTPException, status
 
-from app.config import Settings, get_settings
+from app.core.config import Settings, get_settings
 from app.graph import run_store_agent_turn
 from app.llm import build_chat_model
-from app.schemas import StoreAiRespondRequest, StoreAiRespondResponse
+from app.schemas.respond import StoreAiRespondRequest, StoreAiRespondResponse
 from app.security import verify_gateway_token
 
 logging.basicConfig(

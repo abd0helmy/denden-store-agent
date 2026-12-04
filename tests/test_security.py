@@ -3,7 +3,7 @@ import respx
 import httpx
 from fastapi.testclient import TestClient
 
-from app.config import get_settings
+from app.core.config import get_settings
 from app.main import app
 from app.media import fetch_image_data_uri
 from app.security import validate_safe_url

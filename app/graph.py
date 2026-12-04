@@ -12,10 +12,10 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
-from app.config import Settings
+from app.core.config import Settings
 from app.media import fetch_image_data_uri
 from app.prompts import build_system_prompt
-from app.schemas import StoreAiRespondRequest, StoreAiRespondResponse, StoreAiTokenUsage
+from app.schemas.respond import StoreAiRespondRequest, StoreAiRespondResponse, StoreAiTokenUsage
 from app.tools_client import DenDenToolsClient, DenDenToolsError
 
 
