@@ -62,4 +62,8 @@ async def build_input_messages(runtime: AgentRuntime) -> list[BaseMessage]:
             )
         )
 
+    # Gemini rejects requests ending in an AIMessage (model prefill) when overlapping bot replies arrive.
+    if not isinstance(msgs[-1], HumanMessage):
+        msgs.append(HumanMessage(content="Please respond to the customer's latest message above."))
+
     return msgs

@@ -96,3 +96,51 @@ async def test_build_input_messages_formats_history_meta_notes_and_payment_event
     assert isinstance(msgs[3], AIMessage) and msgs[3].content == "[product_card: Blue Hoodie]"
     assert isinstance(msgs[4], HumanMessage) and "[SYSTEM_EVENT]" in str(msgs[4].content)
     assert "DD-261204-001" in str(msgs[4].content)
+
+
+@pytest.mark.asyncio
+async def test_build_input_messages_appends_human_turn_when_thread_ends_with_bot_message(
+    http_client: httpx.AsyncClient,
+) -> None:
+    req = StoreAiRespondRequest(
+        trigger_kind="customer_message",
+        trigger_id=uuid4(),
+        store_id=uuid4(),
+        conversation_id=uuid4(),
+        scope_token="scope-tok",
+        internal_tools_base_url=TOOLS_BASE_URL,
+        store_profile=StoreAiStoreProfile(name="Cairo Wear", handle="cairo", agent_name="Nour"),
+        messages=[
+            StoreAiThreadMessage(
+                message_id=uuid4(),
+                sequence=1,
+                sender_kind="customer",
+                type="text",
+                text="Cancel order please",
+                created_at=datetime.now(timezone.utc),
+            ),
+            StoreAiThreadMessage(
+                message_id=uuid4(),
+                sequence=2,
+                sender_kind="store_bot",
+                type="text",
+                text="Thank you for your payment!",
+                created_at=datetime.now(timezone.utc),
+            ),
+        ],
+    )
+
+    model = ScriptedChatModel(scripted_responses=[])
+    runtime = AgentRuntime(
+        request=req,
+        settings=make_settings(),
+        model=model,
+        model_with_tools=model,
+        tools_by_name={},
+        http_client=http_client,
+        allowed_image_hosts=frozenset({"cdn.denden.test"}),
+    )
+
+    msgs = await build_input_messages(runtime)
+    assert isinstance(msgs[-1], HumanMessage)
+    assert "latest message" in str(msgs[-1].content).lower()

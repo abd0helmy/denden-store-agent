@@ -10,6 +10,8 @@ def test_build_system_prompt_includes_identity_and_conditional_payment_note() ->
     normal = build_system_prompt(profile, "customer_message", None)
     assert "Nour" in normal
     assert "Cairo Wear" in normal
+    assert "concise target product/attribute query" in normal
+    assert "include_image_urls=True" in normal
     assert "TRIGGER CONTEXT: Payment succeeded" not in normal
 
     event = StoreAiPaymentEvent(
