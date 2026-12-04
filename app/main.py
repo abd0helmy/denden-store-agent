@@ -1,12 +1,14 @@
 import asyncio
 import logging
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import Settings, get_settings
+from app.core.errors import LlmUnconfiguredError
 from app.graph import run_store_agent_turn
-from app.llm import build_chat_model
+from app.integrations.llm.factory import build_chat_model
 from app.schemas.respond import StoreAiRespondRequest, StoreAiRespondResponse
 from app.security.gateway_token import GatewayTokenError, decode_gateway_token
 
@@ -66,7 +68,7 @@ async def respond(
 ) -> StoreAiRespondResponse:
     try:
         model = build_chat_model(settings)
-    except ValueError as exc:
+    except LlmUnconfiguredError as exc:
         logger.warning("LLM provider misconfigured (%s).", type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -74,7 +76,13 @@ async def respond(
         ) from exc
 
     try:
-        result = await run_store_agent_turn(request, model=model, settings=settings)
+        async with httpx.AsyncClient(follow_redirects=False) as http_client:
+            result = await run_store_agent_turn(
+                request,
+                model=model,
+                settings=settings,
+                http_client=http_client,
+            )
         logger.info(
             "Processed store=%s conv=%s trigger=%s kind=%s cards=%d payment_prompt=%s escalated=%s",
             request.store_id,

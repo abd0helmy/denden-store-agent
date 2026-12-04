@@ -1,15 +1,10 @@
+from collections.abc import Set as AbstractSet
 from typing import Any
+
 import httpx
 
+from app.integrations.denden_tools.errors import DenDenToolsError
 from app.security.url_policy import validate_safe_url
-
-
-class DenDenToolsError(Exception):
-    def __init__(self, status_code: int, code: str, message: str):
-        super().__init__(f"{code}: {message}")
-        self.status_code = status_code
-        self.code = code
-        self.message = message
 
 
 class DenDenToolsClient:
@@ -19,9 +14,9 @@ class DenDenToolsClient:
         self,
         base_url: str,
         scope_token: str,
-        allowed_hosts: set[str],
+        allowed_hosts: AbstractSet[str],
+        http_client: httpx.AsyncClient,
         timeout_seconds: float = 10.0,
-        http_client: httpx.AsyncClient | None = None,
     ):
         safe_base = validate_safe_url(base_url.rstrip("/"), allowed_hosts)
         self._base_url = safe_base
@@ -30,7 +25,7 @@ class DenDenToolsClient:
             "Accept": "application/json",
         }
         self._timeout = timeout_seconds
-        self._external_client = http_client
+        self._http_client = http_client
 
     async def _request(
         self,
@@ -43,25 +38,15 @@ class DenDenToolsClient:
         url = f"{self._base_url}/api/internal/store-agent/tools{path}"
         cleaned_params = {k: v for k, v in (params or {}).items() if v is not None}
 
-        if self._external_client is not None:
-            resp = await self._external_client.request(
-                method,
-                url,
-                headers=self._headers,
-                params=cleaned_params,
-                json=json_body,
-                timeout=self._timeout,
-                follow_redirects=False,
-            )
-        else:
-            async with httpx.AsyncClient(follow_redirects=False, timeout=self._timeout) as client:
-                resp = await client.request(
-                    method,
-                    url,
-                    headers=self._headers,
-                    params=cleaned_params,
-                    json=json_body,
-                )
+        resp = await self._http_client.request(
+            method,
+            url,
+            headers=self._headers,
+            params=cleaned_params,
+            json=json_body,
+            timeout=self._timeout,
+            follow_redirects=False,
+        )
 
         if resp.status_code >= 400:
             code = f"http_{resp.status_code}"

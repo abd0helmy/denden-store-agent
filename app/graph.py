@@ -13,10 +13,11 @@ from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings
-from app.media import fetch_image_data_uri
+from app.integrations.denden_tools.client import DenDenToolsClient
+from app.integrations.denden_tools.errors import DenDenToolsError
+from app.integrations.media.image_fetcher import fetch_image_data_uri
 from app.prompts import build_system_prompt
 from app.schemas.respond import StoreAiRespondRequest, StoreAiRespondResponse, StoreAiTokenUsage
-from app.tools_client import DenDenToolsClient, DenDenToolsError
 
 
 class OrderLineItemArg(BaseModel):
@@ -61,7 +62,7 @@ async def run_store_agent_turn(
     request: StoreAiRespondRequest,
     model: BaseChatModel,
     settings: Settings,
-    http_client: httpx.AsyncClient | None = None,
+    http_client: httpx.AsyncClient,
 ) -> StoreAiRespondResponse:
     allowed_tools_hosts = settings.allowed_tools_host_set()
     allowed_image_hosts = settings.allowed_image_host_set()
@@ -70,8 +71,8 @@ async def run_store_agent_turn(
         base_url=request.internal_tools_base_url,
         scope_token=request.scope_token,
         allowed_hosts=allowed_tools_hosts,
-        timeout_seconds=settings.tool_http_timeout_seconds,
         http_client=http_client,
+        timeout_seconds=settings.tool_http_timeout_seconds,
     )
 
     @tool
@@ -215,8 +216,8 @@ async def run_store_agent_turn(
                         m.signed_image_url,
                         allowed_image_hosts,
                         settings.max_image_bytes,
+                        http_client,
                         settings.tool_http_timeout_seconds,
-                        http_client=http_client,
                     )
                     if data_uri:
                         msgs.append(
@@ -316,8 +317,8 @@ async def run_store_agent_turn(
                     signed_url,
                     allowed_image_hosts,
                     settings.max_image_bytes,
+                    http_client,
                     settings.tool_http_timeout_seconds,
-                    http_client=http_client,
                 )
                 if data_uri:
                     content_blocks.append({"type": "text", "text": f"Product {pid} photo:"})
