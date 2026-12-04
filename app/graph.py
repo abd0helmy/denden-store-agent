@@ -342,7 +342,24 @@ async def run_store_agent_turn(
         return "finalize"
 
     async def finalize_node(state: AgentState) -> dict[str, Any]:
-        return {}
+        last_ai = next((m for m in reversed(state["messages"]) if isinstance(m, AIMessage)), None)
+        if last_ai is not None and _extract_text(last_ai.content):
+            return {}
+
+        final_msg = await model.ainvoke(
+            [
+                *state["messages"],
+                HumanMessage(
+                    content="Do not call any more tools. Reply directly to the customer using the information gathered so far."
+                ),
+            ]
+        )
+        in_tok, out_tok = _extract_usage(final_msg)
+        return {
+            "messages": [final_msg],
+            "input_tokens": state["input_tokens"] + in_tok,
+            "output_tokens": state["output_tokens"] + out_tok,
+        }
 
     graph = StateGraph(AgentState)
     graph.add_node("prepare_input", prepare_input)
