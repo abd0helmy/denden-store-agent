@@ -15,7 +15,10 @@ def build_chat_model(settings: Settings) -> BaseChatModel:
         kwargs: dict[str, Any] = {
             "model": settings.gemini_model,
             "google_api_key": settings.gemini_api_key,
+            "max_retries": settings.llm_max_retries,
         }
+        if settings.llm_request_timeout_seconds is not None:
+            kwargs["timeout"] = settings.llm_request_timeout_seconds
         if settings.llm_temperature is not None:
             kwargs["temperature"] = settings.llm_temperature
         return ChatGoogleGenerativeAI(**kwargs)

@@ -25,6 +25,17 @@ def test_build_chat_model_omits_temperature_when_none(monkeypatch: pytest.Monkey
     build_chat_model(make_settings(gemini_api_key="k1", llm_temperature=None))
     assert "temperature" not in captured[0]
     assert captured[0]["model"] == "gemini-2.5-flash"
+    assert captured[0]["max_retries"] == 2
+    assert captured[0]["timeout"] == 12.0
 
-    build_chat_model(make_settings(gemini_api_key="k1", llm_temperature=0.3))
+    build_chat_model(
+        make_settings(
+            gemini_api_key="k1",
+            llm_temperature=0.3,
+            llm_max_retries=1,
+            llm_request_timeout_seconds=8.0,
+        )
+    )
     assert captured[1]["temperature"] == 0.3
+    assert captured[1]["max_retries"] == 1
+    assert captured[1]["timeout"] == 8.0
