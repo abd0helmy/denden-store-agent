@@ -1,13 +1,12 @@
-import asyncio
 import logging
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.agent.service import run_store_agent_turn
 from app.core.config import Settings, get_settings
-from app.core.errors import LlmUnconfiguredError
-from app.graph import run_store_agent_turn
+from app.core.errors import AgentTimeoutError, LlmUnconfiguredError
 from app.integrations.llm.factory import build_chat_model
 from app.schemas.respond import StoreAiRespondRequest, StoreAiRespondResponse
 from app.security.gateway_token import GatewayTokenError, decode_gateway_token
@@ -94,7 +93,7 @@ async def respond(
             result.escalated,
         )
         return result
-    except asyncio.TimeoutError as exc:
+    except AgentTimeoutError as exc:
         logger.warning(
             "Store agent timed out store=%s conv=%s trigger=%s",
             request.store_id,
