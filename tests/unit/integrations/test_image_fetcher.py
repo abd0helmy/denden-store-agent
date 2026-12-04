@@ -39,3 +39,31 @@ async def test_fetch_image_data_uri_enforces_host_allowlist_and_byte_cap() -> No
                 http_client=http,
             )
             assert blocked is None
+
+
+@pytest.mark.asyncio
+async def test_fetch_image_data_uri_rejects_disallowed_mime_and_non_200() -> None:
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://cdn.denden.test/doc.svg").mock(
+            return_value=httpx.Response(200, content=b"<svg/>", headers={"content-type": "image/svg+xml"})
+        )
+        mock.get("https://cdn.denden.test/missing.png").mock(
+            return_value=httpx.Response(404, content=b"not found", headers={"content-type": "image/png"})
+        )
+
+        async with httpx.AsyncClient() as http:
+            svg = await fetch_image_data_uri(
+                "https://cdn.denden.test/doc.svg",
+                {"cdn.denden.test"},
+                max_bytes=1024,
+                http_client=http,
+            )
+            assert svg is None
+
+            missing = await fetch_image_data_uri(
+                "https://cdn.denden.test/missing.png",
+                {"cdn.denden.test"},
+                max_bytes=1024,
+                http_client=http,
+            )
+            assert missing is None
