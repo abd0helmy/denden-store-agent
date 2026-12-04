@@ -11,7 +11,7 @@ from langchain_core.runnables import Runnable
 
 from app.core.config import Settings
 from app.schemas.respond import StoreAiRespondRequest, StoreAiStoreProfile, StoreAiThreadMessage
-from app.security import GATEWAY_AUDIENCE, GATEWAY_ISSUER, derive_hmac_key
+from app.security.gateway_token import GATEWAY_AUDIENCE, GATEWAY_ISSUER, derive_hmac_key
 
 SHARED_SECRET = "test-shared-secret-at-least-32-characters-long"
 

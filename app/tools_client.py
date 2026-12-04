@@ -1,7 +1,7 @@
 from typing import Any
 import httpx
 
-from app.security import validate_safe_url
+from app.security.url_policy import validate_safe_url
 
 
 class DenDenToolsError(Exception):

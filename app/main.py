@@ -2,12 +2,13 @@ import asyncio
 import logging
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import Settings, get_settings
 from app.graph import run_store_agent_turn
 from app.llm import build_chat_model
 from app.schemas.respond import StoreAiRespondRequest, StoreAiRespondResponse
-from app.security import verify_gateway_token
+from app.security.gateway_token import GatewayTokenError, decode_gateway_token
 
 logging.basicConfig(
     level=logging.INFO,
@@ -16,6 +17,33 @@ logging.basicConfig(
 # Prevent httpx from logging full signed URLs or query parameters.
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger("denden_store_agent")
+
+_bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def verify_gateway_token(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    if not settings.internal_shared_secret or len(settings.internal_shared_secret) < 32:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="store_ai_unconfigured",
+        )
+
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="invalid_gateway_token",
+        )
+
+    try:
+        return decode_gateway_token(credentials.credentials, settings.internal_shared_secret)
+    except GatewayTokenError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="invalid_gateway_token",
+        ) from exc
 
 app = FastAPI(title="DenDen Store AI Agent", version="0.1.0")
 

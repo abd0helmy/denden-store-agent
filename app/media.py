@@ -2,7 +2,7 @@ import base64
 import logging
 import httpx
 
-from app.security import validate_safe_url
+from app.security.url_policy import validate_safe_url
 
 logger = logging.getLogger("denden_store_agent")
 _ALLOWED_MIME_TYPES = {"image/png", "image/jpeg", "image/webp"}

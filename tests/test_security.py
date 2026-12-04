@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from app.core.config import get_settings
 from app.main import app
 from app.media import fetch_image_data_uri
-from app.security import validate_safe_url
+from app.security.url_policy import validate_safe_url
 from tests.conftest import SHARED_SECRET, make_gateway_token, make_respond_request, make_settings
 
 
